@@ -53,7 +53,7 @@ El nombre del job es “Build, pruebas y cobertura”. Este corre en una máquin
 
 
 
-## TDD
+## TDD en el pipeline
 Para el ciclo TDD se desarrollaron las tres fases:
 
 ### RED 
@@ -157,6 +157,30 @@ Se agregó este concepto propuesto por el taller para forzar una cobertura más 
     }
 ```
 
-Efectivamente, BUILD FALIURE.
+Efectivamente, BUILD FALIURE, por incumplir la "meta" establecida de coverage.
 <img width="863" height="538" alt="image" src="https://github.com/user-attachments/assets/b5181b4f-9602-41df-b5a9-9b2c3a3be631" />
 
+### Adición de tests para subir cobertura
+Se añadieron los siguientes casos de test para recuperar la cobertura:
+```
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource({
+            "4.5, Excelente",
+            "4.0, Sobresaliente",
+            "3.0, Aprobado",
+            "2.9, Reprobado"
+    })
+    void calculaElConceptoSegunLaDefinitiva(double definitiva, String esperado) {
+        assertEquals(esperado, calculadora.concepto(definitiva));
+    }
+
+    @Test
+    void rechazaUnaDefinitivaFueraDeRango() {
+        assertThrows(IllegalArgumentException.class, () -> calculadora.concepto(5.1));
+    }
+```
+Con esto, el porcentaje de cobertura vuelve a subir por encima del umbral, por lo que vuelve a pasar verde
+<img width="627" height="446" alt="image" src="https://github.com/user-attachments/assets/fb8538d4-684c-4aa0-b155-22958a8719d1" />
+
+**Pregunta para discutir: ¿se puede llegar al 80% con tests que no verifican nada?**
+Sí. Lo que pasa es que JaCoCo lo que mide es líneas ejecutadas, no aserciones correctas. Entonces, puede que hayan pruebas que en realidad no comprueban algún aspecto específico, sino que solo lo ejecuten como parte del test.
