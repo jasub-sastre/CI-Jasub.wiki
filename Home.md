@@ -6,3 +6,25 @@ Para el desarrollo de este taller, solamente participa un integrante: Jasub Sast
 
 ## EL ENTORNO
 A continuación se describe el estado del entorno en el que se desarrolla el taller:
+
+### Versión de Java
+```
+PS C:\Users\INTEL\Desktop\CIWorkshop\DAYS-Integracion_continua> java -version
+openjdk version "17.0.8" 2023-07-18
+```
+
+### Versión de Maven
+
+```
+PS C:\Users\INTEL\Desktop\CIWorkshop\DAYS-Integracion_continua> mvn -v
+Apache Maven 3.9.16
+```
+
+### Versión de GIT
+
+```
+PS C:\Users\INTEL\Desktop\CIWorkshop\DAYS-Integracion_continua> git --version
+git version 2.39.1.windows.1
+```
+
+**Todas compatibles con los requerimientos del Taller.**
