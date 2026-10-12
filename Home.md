@@ -205,3 +205,52 @@ Para comprobar que el ruleset funciona, creamos una rama prueba-bloqueo, rompimo
 <img width="876" height="578" alt="image" src="https://github.com/user-attachments/assets/daa7176d-9076-43a0-a73c-7e25e3eca237" />
 <img width="839" height="397" alt="image" src="https://github.com/user-attachments/assets/98a5d8eb-7ef0-4b4d-9750-d91ad8c85bc1" />
 
+**Después, se arreglaron los errores causados a propósito y por esa razón el PR volvió a estar habilitado**
+<img width="851" height="430" alt="image" src="https://github.com/user-attachments/assets/0aa65794-7e3f-4977-8a96-597750da49c1" />
+
+
+
+## Retos adicionales
+Implementamos dos retos opcionales. (1) Build en matriz: agregamos un job adicional (matrix-build) que ejecuta mvn verify en paralelo sobre Java 17 y Java 21, usando strategy.matrix, para comprobar que el proyecto compila y pasa las pruebas en ambas versiones. Lo hicimos como job independiente del job requerido (build-y-pruebas) para no romper el nombre exacto del check que exige el ruleset. (2) Badge en el README: agregamos una imagen de estado generada automáticamente por GitHub Actions a partir del workflow ci.yml, que muestra en tiempo real si la última ejecución en main está en verde o en rojo. Evidenciado a continuación:
+<img width="753" height="572" alt="image" src="https://github.com/user-attachments/assets/3b254a60-0ef2-47a7-a93f-ef2223a1c0af" />
+- **2ndo job**
+```
+ matrix-build:
+    name: Matriz Java (${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: ['17', '21']
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Java ${{ matrix.java }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Compilar y probar en Java ${{ matrix.java }}
+        run: mvn -B verify
+```
+
+## Reflexión final
+
+### Pregunta 1: ¿Cuál es la diferencia entre rojo por compilación, rojo por pruebas fallidas y rojo por cobertura?
+
+Sí existe una diferencia entre estos estados aunque sean todos rojos. Principalmente, lo que pasa es que cuando el rojo es por compilación suele ser porque hay un problema al hacer el build, y eso muchas veces tiene que ver con que los métodos referenciados aún no existen. Por la parte del rojo por pruebas fallidas, los métodos existen, las pruebas existen, pero no pasan. Y si no pasan, el pipeline se encarga de devolverme rojo. Por último, el rojo por cobertura es cuando las pruebas están, muchas de ellas pasan, pero la cantidad de líneas que son cubiertas por los tests es menor a la del umbral establecido.
+
+### Pregunta 2: ¿Qué garantiza el 80% de cobertura, y qué NO garantiza?
+Lo que garantiza el 80% de cobertura es que al menos el 80% de las líneas de código fueron, por decirlo así, repasadas o ejecutadas por los tests que hice. Lo que no garantiza es que esos tests estén evaluando algo en específico, sino simplemente que las pruebas pasan por esas líneas de código.
+Por ejemplo, un test puede ejecutar una línea de código sin revisar si el resultado es correcto (sin usar un assert), y aun así esa línea cuenta como cubierta. Por eso se puede llegar al 80% sin que los tests realmente estén comprobando que el código funciona bien.
+
+### Pregunta 3: ¿Por qué el umbral vive en pom.xml y no en el YAML?
+
+El umbral sí debe vivir en pom.xml, porque está ligado a las reglas del negocio y a la construcción del proyecto en Maven. Por lo que, sin importar en dónde esté ejecutando el workflow, esa regla del 80% de cobertura debe permanecer firme a través de distintas herramientas de pipeline.
+
+### Pregunta 4: ¿Qué le falta agregar a este pipeline para cumplir con la entrega 3?
+
+Ya que la tercera entrega debe ser la última fase del proyecto, este ya debería tener el análisis de DevSecOps, la portabilidad de Docker y la automatización del Continuous Deployment. Esto se podría lograr, por ejemplo, haciendo que el pipeline construya y publique la imagen Docker, agregue un escaneo de vulnerabilidades como check obligatorio, y automatice el despliegue a un ambiente de staging en cada merge a main. Todo esto debería estar en el pipeline para asegurar la calidad de nuestro proyecto.
