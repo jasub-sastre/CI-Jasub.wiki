@@ -198,3 +198,10 @@ A continuación, la evidencia:
 
 - **Reglas requeridas del rulset**
 <img width="957" height="498" alt="image" src="https://github.com/user-attachments/assets/d4b71e39-b85d-4de4-8f00-5c88ace284f9" />
+
+
+### Rama no permite fusión sin las reglas requeridas
+Para comprobar que el ruleset funciona, creamos una rama prueba-bloqueo, rompimos deliberadamente una aserción en una prueba existente, y abrimos un pull request hacia main. El pipeline se ejecutó sobre el PR y el check Build, pruebas y cobertura falló, lo que dejó el botón de merge bloqueado por GitHub. Esto demuestra que la protección no es solo una promesa: un cambio que rompe las pruebas no puede llegar a main, incluso si alguien lo intenta vía PR.
+<img width="876" height="578" alt="image" src="https://github.com/user-attachments/assets/daa7176d-9076-43a0-a73c-7e25e3eca237" />
+<img width="839" height="397" alt="image" src="https://github.com/user-attachments/assets/98a5d8eb-7ef0-4b4d-9750-d91ad8c85bc1" />
+
