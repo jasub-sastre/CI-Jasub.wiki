@@ -103,7 +103,60 @@ Después se añadió el método en CalculadoraNotas.java para que no diera RED p
     }
 ```
 
-Sin embargo, se vuelve a presentar un RED, pero esta vez es porque el test Falla.
+**Sin embargo, se vuelve a presentar un RED, pero esta vez es porque el test Falla:**
+<img width="959" height="389" alt="image" src="https://github.com/user-attachments/assets/f9545dd3-eb44-477f-aed0-ee73b4983649" />
 
 
+
+### GREEN
+Se añadió la siguiente lógica a CalculadoraNotas.java:
+
+```
+    public double notaNecesariaTercerCorte(double corte1, double corte2) {
+        BigDecimal acumulado = validar(corte1, "corte 1").multiply(PESO_CORTE_1)
+                .add(validar(corte2, "corte 2").multiply(PESO_CORTE_2));
+        BigDecimal faltante = NOTA_APROBATORIA.subtract(acumulado);
+        BigDecimal necesaria = faltante.divide(PESO_CORTE_3, 10, RoundingMode.HALF_UP)
+                .setScale(1, RoundingMode.HALF_UP);
+
+        if (necesaria.compareTo(NOTA_MAXIMA) > 0) {
+            throw new IllegalStateException(
+                    "Ya no es posible aprobar: se necesitaría una nota de " + necesaria + " en el tercer corte");
+        }
+        if (necesaria.compareTo(NOTA_MINIMA) < 0) {
+            return NOTA_MINIMA.doubleValue();
+        }
+        return necesaria.doubleValue();
+    }
+```
+
+**Esta vez el test pasa pero, con 96.2% de cobertura**
+<img width="654" height="494" alt="image" src="https://github.com/user-attachments/assets/e44fd9b0-5f0b-46cc-a867-df20e639ec3d" />
+
+### REFACTOR
+En este caso no se hizo REFACTOR, pues, aunque el ciclo completo de TDD es Rojo → Verde → Refactor, el refactor no es un paso obligatorio en cada iteración: solo tiene sentido cuando, una vez el código funciona, queda duplicado, desordenado o difícil de leer. En este caso, la implementación de notaNecesariaTercerCorte quedó simple desde el principio — reutiliza el método validar que ya existía y sigue el mismo estilo con BigDecimal que el resto de la clase — por lo que no había una mejora real que hacer. Omitimos el refactor para no introducir cambios artificiales solo por completar el ciclo.
+
+
+
+
+## Prueba de umbral de cobertura
+Después del TDD, continuamos con probar que cuando el umbral de cobertura es menor al determinado, nos arroja RED.
+
+Se agregó este concepto propuesto por el taller para forzar una cobertura más baja:
+```
+    public String concepto(double definitiva) {
+        BigDecimal nota = validar(definitiva, "definitiva");
+        if (nota.compareTo(new BigDecimal("4.5")) >= 0) {
+            return "Excelente";
+        } else if (nota.compareTo(new BigDecimal("4.0")) >= 0) {
+            return "Sobresaliente";
+        } else if (nota.compareTo(NOTA_APROBATORIA) >= 0) {
+            return "Aprobado";
+        }
+        return "Reprobado";
+    }
+```
+
+Efectivamente, BUILD FALIURE.
+<img width="863" height="538" alt="image" src="https://github.com/user-attachments/assets/b5181b4f-9602-41df-b5a9-9b2c3a3be631" />
 
