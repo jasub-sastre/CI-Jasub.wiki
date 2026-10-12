@@ -49,3 +49,61 @@ El nombre del job es “Build, pruebas y cobertura”. Este corre en una máquin
 
 ### Evidencia del reporte provisto después de completarse el Job. (tabla de cobertura, el reporte nativo de JaCoCo)
 <img width="1050" height="134" alt="image" src="https://github.com/user-attachments/assets/b53f72d1-950f-4094-9443-89c70d7a632c" />
+
+
+
+
+## TDD
+Para el ciclo TDD se desarrollaron las tres fases:
+
+### RED 
+#### RED por una método que aún no existe
+Se creó el test `NotaNecesariaTest.java`, con el siguiente contenido:
+```
+
+package edu.unisabana.dyas.notas;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class NotaNecesariaTest {
+
+    private final CalculadoraNotas calculadora = new CalculadoraNotas();
+
+    @ParameterizedTest(name = "{0}, {1} -> necesita {2}")
+    @CsvSource({
+            "3.0, 3.0, 3.0",
+            "2.0, 2.0, 4.5",
+            "3.5, 2.8, 2.8",
+            "5.0, 5.0, 0.0"
+    })
+    void calculaLaNotaNecesariaEnElTercerCorte(double c1, double c2, double esperada) {
+        assertEquals(esperada, calculadora.notaNecesariaTercerCorte(c1, c2));
+    }
+
+    @Test
+    void avisaCuandoYaNoEsPosibleAprobar() {
+        assertThrows(IllegalStateException.class, () -> calculadora.notaNecesariaTercerCorte(1.0, 1.0));
+    }
+}
+```
+Luego, se hizo push al repositorio en GitHub, y sucede lo siguiente.
+<img width="950" height="374" alt="image" src="https://github.com/user-attachments/assets/0a1a11c4-ac76-46be-9e9e-eb24597c58b0" />
+Como se evidencia en la imagen, al hacer push con el primer contenido de `NotaNecesariaTest.java`, se produce un RED debido a que hay un método que no existe (`cannot find symbol`): `.notaNecesariaTercerCorte`.  
+
+#### RED por test fallido
+Después se añadió el método en CalculadoraNotas.java para que no diera RED por método inexistente:
+```
+    public double notaNecesariaTercerCorte(double corte1, double corte2) {
+        return 0.0;
+    }
+```
+
+Sin embargo, se vuelve a presentar un RED, pero esta vez es porque el test Falla.
+
+
+
