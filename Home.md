@@ -47,5 +47,5 @@ El nombre del job es “Build, pruebas y cobertura”. Este corre en una máquin
 ### Evidencia del summary de cobertura generado al ejecutar este Job (porcentaje de cobertura). 
 <img width="749" height="436" alt="image" src="https://github.com/user-attachments/assets/2dcb5c94-c74b-4dbc-b696-90c9295b5590" />
 
-### Evidencia del reporte provisto después de completarse el Job. (tabla de cobertura)
+### Evidencia del reporte provisto después de completarse el Job. (tabla de cobertura, el reporte nativo de JaCoCo)
 <img width="1050" height="134" alt="image" src="https://github.com/user-attachments/assets/b53f72d1-950f-4094-9443-89c70d7a632c" />
