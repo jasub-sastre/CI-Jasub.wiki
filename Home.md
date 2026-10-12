@@ -184,3 +184,17 @@ Con esto, el porcentaje de cobertura vuelve a subir por encima del umbral, por l
 
 **Pregunta para discutir: ¿se puede llegar al 80% con tests que no verifican nada?**
 Sí. Lo que pasa es que JaCoCo lo que mide es líneas ejecutadas, no aserciones correctas. Entonces, puede que hayan pruebas que en realidad no comprueban algún aspecto específico, sino que solo lo ejecuten como parte del test.
+
+
+## Rama Protegida
+En esta sección se mostrará cómo es que se protege una rama, en este caso la rama main. El objetivo es que los cambios que se intenten fusionar con la rama no sean automáticamente fusionados, sino que pasen un filtro. Para esto utilizaremos un ruleset, que es una regla de GitHub aplicada a un patrón de rama que impone condiciones antes de que los cambios puedan integrarse. Entonces se crea el ruleset proteger-main, dirigido a la rama por defecto, que es main, con dos reglas principales habilitadas. La primera es que se requiere un pull request antes de fusionarse; ya no se permiten pushes directos a main. Y la segunda es que se requiere chequear el estado, el status, para pasar, lo que quiere decir que es obligatorio hacer un check del pipeline, cuyo nombre es “Build, pruebas y cobertura”. Eso convierte nuestro pipeline de CI de algo que solo informa el estado a algo que bloquea activamente la integración de los cambios defectuosos.
+
+A continuación, la evidencia:
+- **Rulset fue Creada**
+<img width="1262" height="401" alt="image" src="https://github.com/user-attachments/assets/e76785e7-06eb-455f-887e-fb1d8614174e" />
+
+- **Rulset está vinculada a main**
+<img width="974" height="518" alt="image" src="https://github.com/user-attachments/assets/02d0306e-7255-4243-b822-12dc97832a19" />
+
+- **Reglas requeridas del rulset**
+<img width="957" height="498" alt="image" src="https://github.com/user-attachments/assets/d4b71e39-b85d-4de4-8f00-5c88ace284f9" />
